@@ -798,3 +798,20 @@ ic| (a,
         finally:
             ic.configureOutput(noColor=originalNoColor)
             ic.outputFunction = originalOutputFunction
+
+    def test_disable_suppresses_output_and_preserves_return_value(self):
+        try:
+            ic.disable()
+            with capture_standard_streams() as (out, err):
+                result = ic(42)
+            self.assertEqual(result, 42)
+            self.assertEqual(out.getvalue(), '')
+            self.assertEqual(err.getvalue(), '')
+
+            ic.enable()
+            with capture_standard_streams() as (out, err):
+                result = ic(42)
+            self.assertEqual(result, 42)
+            self.assertGreater(len(err.getvalue()), 0)
+        finally:
+            ic.enable()
