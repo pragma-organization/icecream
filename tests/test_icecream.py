@@ -798,3 +798,13 @@ ic| (a,
         finally:
             ic.configureOutput(noColor=originalNoColor)
             ic.outputFunction = originalOutputFunction
+
+    def test_custom_prefix_configureOutput(self):
+        originalPrefix = ic.prefix
+        try:
+            ic.configureOutput(prefix='dbg| ')
+            with disable_coloring(), capture_standard_streams() as (out, err):
+                ic(a)
+            self.assertTrue(err.getvalue().startswith('dbg| '))
+        finally:
+            ic.configureOutput(prefix=originalPrefix)
